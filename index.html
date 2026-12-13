@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fichado del Personal Municipal | RR.HH.</title>
+  <style>
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --slate-dark: #1e293b;
+      --slate-text: #475569;
+      --slate-muted: #94a3b8;
+      --border-light: #e2e8f0;
+      --mint-bg: #ecfdf5;
+      --mint-border: #10b981;
+      --mint-text: #065f46;
+      --coral-bg: #fff1f2;
+      --coral-border: #f43f5e;
+      --coral-text: #9f1239;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    
+    body {
+      background-color: var(--bg-page);
+      margin: 0;
+      padding: 20px 14px;
+      display: flex;
+      justify-content: center;
+      color: var(--slate-dark);
+    }
+
+    .app-container {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 430px;
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 24px 24px 18px;
+      text-align: center;
+      border-bottom: 1px solid var(--border-light);
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    }
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+    .header h2 { margin: 0; font-size: 20px; font-weight: 700; color: var(--slate-dark); }
+    .header p { margin: 4px 0 0; font-size: 13px; color: var(--slate-muted); }
+
+    .content { padding: 22px 24px 26px; }
+    .form-group { margin-bottom: 18px; }
+    
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate-text);
+      margin-bottom: 7px;
+    }
+    label svg { width: 16px; height: 16px; color: var(--primary); stroke-width: 2; }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      font-size: 15px;
+      color: var(--slate-dark);
+      background: #f8fafc;
+      outline: none;
+    }
+    input:focus, select:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    }
+
+    .saludo-box {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: var(--mint-bg);
+      color: var(--mint-text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      margin-top: 10px;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .buscando-box {
+      display: none;
+      background: #f8fafc;
+      color: var(--slate-text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-top: 10px;
+      border: 1px solid var(--border-light);
+    }
+    .error-box {
+      display: none;
+      background: var(--coral-bg);
+      color: var(--coral-text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-top: 10px;
+      border: 1px solid rgba(244, 63, 94, 0.25);
+    }
+
+    .tipo-marca { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .tipo-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      background: #ffffff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--slate-text);
+    }
+    .tipo-btn svg { width: 18px; height: 18px; }
+    .tipo-btn.active-entrada {
+      border-color: var(--mint-border);
+      background: var(--mint-bg);
+      color: var(--mint-text);
+    }
+    .tipo-btn.active-salida {
+      border-color: var(--coral-border);
+      background: var(--coral-bg);
+      color: var(--coral-text);
+    }
+
+    .gps-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      color: var(--slate-text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      margin-bottom: 16px;
+    }
+    .gps-badge.capturado {
+      background: var(--primary-soft);
+      border-color: rgba(37, 99, 235, 0.25);
+      color: #1e40af;
+    }
+    .gps-badge svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--primary); }
+
+    .camera-box {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0f172a;
+      margin-bottom: 16px;
+      aspect-ratio: 4/3;
+      border: 1.5px solid var(--border-light);
+    }
+    video, canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn svg { width: 19px; height: 19px; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-success { background: #10b981; color: white; display: none; }
+
+    .status {
+      font-size: 12.5px;
+      color: var(--slate-muted);
+      text-align: center;
+      margin-top: 14px;
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="header">
+    <div class="header-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="14" height="14">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      Dirección de RR.HH.
+    </div>
+    <h2>Fichado del Personal Municipal</h2>
+    <p>Control de asistencia biométrico y geolocalizado</p>
+  </div>
+
+  <div class="content">
+    <div class="form-group">
+      <label for="dniInput">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2"/><path d="M15 12h2"/><path d="M7 16h10"/></svg>
+        Documento Nacional de Identidad (DNI)
+      </label>
+      <input type="number" id="dniInput" placeholder="Ingrese su DNI sin puntos" oninput="buscarEmpleado()">
+      <div id="buscandoBox" class="buscando-box">Verificando agente en padrón municipal...</div>
+      <div id="saludoBox" class="saludo-box"></div>
+      <div id="errorBox" class="error-box">DNI no encontrado en el padrón activo.</div>
+    </div>
+
+    <div class="form-group">
+      <label for="areaSelect">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+        Área Municipal
+      </label>
+      <select id="areaSelect">
+        <option value="">Seleccione su dependencia...</option>
+        <option value="Servicios Públicos">Servicios Públicos</option>
+        <option value="Obras Privadas">Obras Privadas</option>
+        <option value="Catastro">Catastro</option>
+        <option value="Tesorería">Tesorería</option>
+        <option value="RR.HH.">RR.HH.</option>
+        <option value="Compras y Suministros">Compras y Suministros</option>
+        <option value="Mantenimiento de la Vía Pública">Mantenimiento de la Vía Pública</option>
+        <option value="Electrotecnia">Electrotecnia</option>
+        <option value="Gestión Ambiental">Gestión Ambiental</option>
+        <option value="Espacios Verdes">Espacios Verdes</option>
+        <option value="Cementerio">Cementerio</option>
+        <option value="Tránsito">Tránsito</option>
+        <option value="SEM">SEM</option>
+        <option value="CEMAA">CEMAA</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Registro de Jornada
+      </label>
+      <div class="tipo-marca">
+        <button type="button" id="btnEntrada" class="tipo-btn active-entrada" onclick="seleccionarTipo('ENTRADA')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          Entrada
+        </button>
+        <button type="button" id="btnSalida" class="tipo-btn" onclick="seleccionarTipo('SALIDA')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Salida
+        </button>
+      </div>
+    </div>
+
+    <div class="gps-badge" id="gpsInfo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span><strong>Ubicación GPS:</strong> Se capturará al tomar la foto</span>
+    </div>
+
+    <div class="camera-box">
+      <video id="video" autoplay playsinline></video>
+      <canvas id="canvas" style="display:none;"></canvas>
+    </div>
+
+    <button id="btnCapturar" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <span>1. Tomar Foto y Capturar GPS</span>
+    </button>
+
+    <button id="btnConfirmar" class="btn btn-success">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span>2. Confirmar y Registrar Fichado</span>
+    </button>
+
+    <p id="status" class="status">Iniciando cámara frontal...</p>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // PEGA AQUÍ TU URL DE GOOGLE APPS SCRIPT (LA QUE TERMINA EN /exec)
+  // =========================================================================
+  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzFU7svl5wJIOhCkqdfFDtFepXGQ8ZzJv5UNGXyUyS3qicuah9cMSZKYJ40kkukdRSkfA/exec";
+
+  let empleadoActual = null;
+  let tipoMovimiento = "ENTRADA";
+  let ubicacionActual = null;
+  let fotoBase64 = null;
+  let timerBusqueda = null;
+
+  const video = document.getElementById("video");
+  const canvas = document.getElementById("canvas");
+  const statusText = document.getElementById("status");
+
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false })
+    .then(stream => {
+      video.srcObject = stream;
+      statusText.innerText = "Cámara activa. Ingrese su DNI para comenzar.";
+    })
+    .catch(err => {
+      statusText.innerText = "Cámara no disponible (verifique permisos y HTTPS).";
+    });
+
+  function buscarEmpleado() {
+    clearTimeout(timerBusqueda);
+    const dni = document.getElementById("dniInput").value.trim();
+    const saludoBox = document.getElementById("saludoBox");
+    const errorBox = document.getElementById("errorBox");
+    const buscandoBox = document.getElementById("buscandoBox");
+
+    saludoBox.style.display = "none";
+    errorBox.style.display = "none";
+    empleadoActual = null;
+
+    if (dni.length < 7) {
+      buscandoBox.style.display = "none";
+      return;
+    }
+
+    buscandoBox.style.display = "block";
+
+    timerBusqueda = setTimeout(async () => {
+      try {
+        const respuesta = await fetch(`${GOOGLE_SCRIPT_URL}?dni=${dni}`);
+        const data = await respuesta.json();
+        buscandoBox.style.display = "none";
+
+        if (data.encontrado) {
+          empleadoActual = data;
+          saludoBox.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>¡Hola, ${data.nombre}!</span>`;
+          saludoBox.style.display = "flex";
+          if (data.area) {
+            document.getElementById("areaSelect").value = data.area;
+          }
+        } else {
+          errorBox.style.display = "block";
+        }
+      } catch (err) {
+        buscandoBox.style.display = "none";
+        errorBox.innerText = "Error de conexión con el servidor.";
+        errorBox.style.display = "block";
+      }
+    }, 500);
+  }
+
+  function seleccionarTipo(tipo) {
+    tipoMovimiento = tipo;
+    document.getElementById("btnEntrada").className = tipo === "ENTRADA" ? "tipo-btn active-entrada" : "tipo-btn";
+    document.getElementById("btnSalida").className = tipo === "SALIDA" ? "tipo-btn active-salida" : "tipo-btn";
+  }
+
+  document.getElementById("btnCapturar").addEventListener("click", () => {
+    const area = document.getElementById("areaSelect").value;
+    if (!empleadoActual) {
+      alert("Por favor, ingrese un DNI válido registrado en el padrón.");
+      return;
+    }
+    if (!area) {
+      alert("Por favor, seleccione un Área Municipal.");
+      return;
+    }
+
+    statusText.innerText = "Obteniendo coordenadas GPS...";
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        ubicacionActual = {
+          lat: Number(pos.coords.latitude.toFixed(6)),
+          lng: Number(pos.coords.longitude.toFixed(6)),
+          acc: Math.round(pos.coords.accuracy)
+        };
+
+        const gpsBox = document.getElementById("gpsInfo");
+        gpsBox.classList.add("capturado");
+        gpsBox.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span><strong>Ubicación GPS:</strong> ${ubicacionActual.lat}, ${ubicacionActual.lng} (±${ubicacionActual.acc}m)</span>`;
+
+        const maxWidth = 640;
+        const scale = maxWidth / (video.videoWidth || 640);
+        canvas.width = maxWidth;
+        canvas.height = (video.videoHeight || 480) * scale;
+        canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        fotoBase64 = canvas.toDataURL("image/jpeg", 0.7);
+
+        video.style.display = "none";
+        canvas.style.display = "block";
+        document.getElementById("btnCapturar").querySelector("span").innerText = "Volver a tomar foto";
+        document.getElementById("btnConfirmar").style.display = "flex";
+        statusText.innerText = "Foto y ubicación listas. Presione Confirmar.";
+      },
+      (err) => {
+        alert("Error al obtener GPS. Active la ubicación en su celular y otorgue permisos.");
+        statusText.innerText = "Error al obtener ubicación GPS.";
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  });
+
+  document.getElementById("btnConfirmar").addEventListener("click", async () => {
+    const btnConfirmar = document.getElementById("btnConfirmar");
+    btnConfirmar.disabled = true;
+    statusText.innerText = "Registrando fichado en Google Sheets...";
+
+    const payload = {
+      dni: empleadoActual.dni,
+      nombre: empleadoActual.nombre,
+      area: document.getElementById("areaSelect").value,
+      tipoMarca: tipoMovimiento,
+      latitud: ubicacionActual.lat,
+      longitud: ubicacionActual.lng,
+      fotoBase64: fotoBase64
+    };
+
+    try {
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+
+      alert(`✅ ¡Fichado de ${tipoMovimiento} registrado con éxito para ${empleadoActual.nombre}!`);
+
+      document.getElementById("dniInput").value = "";
+      document.getElementById("saludoBox").style.display = "none";
+      document.getElementById("areaSelect").value = "";
+      const gpsBox = document.getElementById("gpsInfo");
+      gpsBox.classList.remove("capturado");
+      gpsBox.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span><strong>Ubicación GPS:</strong> Se capturará al tomar la foto</span>`;
+      empleadoActual = null;
+      video.style.display = "block";
+      canvas.style.display = "none";
+      btnConfirmar.style.display = "none";
+      btnConfirmar.disabled = false;
+      document.getElementById("btnCapturar").querySelector("span").innerText = "1. Tomar Foto y Capturar GPS";
+      statusText.innerText = "Listo para el siguiente agente.";
+
+    } catch (error) {
+      alert("Error al enviar los datos. Verifique su conexión.");
+      btnConfirmar.disabled = false;
+      statusText.innerText = "Error de envío. Intente nuevamente.";
+    }
+  });
+</script>
+</body>
+</html>
